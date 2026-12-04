@@ -21,6 +21,7 @@ class DetectParams:
     min_length_px: float = 14.0
     min_elongation: float = 3.0
     line_width_px: int = 9  # black-hat kernel: widest crack looked for, px
+    faint_depth: float = 0.0  # cracks shallower than this are flagged as faint
 
 
 @dataclass
@@ -35,6 +36,8 @@ class Crack:
     cy: float
     top_y: float
     bottom_y: float
+    depth: float | None = None  # median darkness of the line, grey levels
+    faint: bool = False  # so shallow that it may be a stain or a mark
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -90,15 +93,15 @@ def classify_angle(angle_deg: float) -> str:
 
 def profile_widths(
     gray: np.ndarray, skel_yx: np.ndarray, reach: float, max_samples: int = 200, step: float = 0.25
-) -> np.ndarray:
-    """Width at points along a crack: full width at half depth of the intensity
-    dip measured across it. skel_yx are (row, column) positions in `gray`.
+) -> tuple[np.ndarray, np.ndarray]:
+    """Width and depth of the intensity dip at points along a crack. Width is the full width at
+    half depth of the dip measured across the crack. skel_yx are (row, column) positions in `gray`.
 
     A mask's thickness depends on blur and thresholds; the dip does not. It still
     cannot report less than the camera's own blur, about 2-3 px.
     """
     if len(skel_yx) < 3:
-        return np.empty(0)
+        return np.empty(0), np.empty(0)
     take = skel_yx[np.linspace(0, len(skel_yx) - 1, min(max_samples, len(skel_yx))).astype(int)]
     offsets = np.arange(-reach, reach + step / 2, step, dtype=np.float32)
     map_x = np.empty((len(take), len(offsets)), np.float32)
@@ -115,7 +118,7 @@ def profile_widths(
         map_y[row] = y + tx * offsets
     profiles = cv2.remap(gray.astype(np.float32), map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
-    widths = []
+    widths, depths = [], []
     centre = len(offsets) // 2
     search = int(max(2.0, reach / 3) / step)
     for p in profiles:
@@ -134,7 +137,8 @@ def profile_widths(
         if left == 0 or right == len(p) - 1:
             continue  # the dip never recovers: an edge, not a crack
         widths.append((right - left + 1) * step)
-    return np.array(widths)
+        depths.append(depth)
+    return np.array(widths), np.array(depths)
 
 
 def measure(
@@ -171,12 +175,14 @@ def measure(
         vx, vy = evecs[:, -1]
         angle = float(np.degrees(np.arctan2(abs(vy), abs(vx))))
 
+        depth = None
         if gray is not None:
             sy, sx = np.nonzero(skel)
             points = np.column_stack([(sy - 1 + y + 0.5) / scale - 0.5, (sx - 1 + x + 0.5) / scale - 0.5])
-            measured = profile_widths(gray, points, reach=params.line_width_px / scale)
+            measured, depths = profile_widths(gray, points, reach=params.line_width_px / scale)
             if measured.size:
                 widths = measured * scale
+                depth = round(float(np.median(depths)), 1)
 
         kept[y : y + h, x : x + w][blob > 0] = 255
         cracks.append(
@@ -191,6 +197,8 @@ def measure(
                 cy=round(float(y + ys.mean()), 1),
                 top_y=float(y),
                 bottom_y=float(y + h),
+                depth=depth,
+                faint=depth is not None and depth < params.faint_depth,
             )
         )
     cracks.sort(key=lambda c: c.length_px, reverse=True)

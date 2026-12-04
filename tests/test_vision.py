@@ -81,3 +81,15 @@ def test_model_separates_labelled_tiles():
     negative, _ = clf.predict([read(p) for p in sorted((SAMPLES / "tiles" / "negative").glob("*.jpg"))])
     assert positive.min() > 0.9
     assert negative.max() < 0.1
+
+
+def test_shallow_mark_is_flagged_faint_and_ignored_for_width():
+    from crackmon.analysis import analyse
+
+    image = np.full((600, 600, 3), 200, np.uint8)
+    cv2.line(image, (200, 50), (200, 550), (80, 80, 80), 6, cv2.LINE_AA)  # crack
+    cv2.line(image, (400, 200), (400, 330), (182, 182, 182), 14, cv2.LINE_AA)  # stain
+    result = analyse(image, None, {"analysis_mode": "single", "setup": {}}).result
+    by_x = sorted(result["cracks"], key=lambda c: c["cx"])
+    assert [c["faint"] for c in by_x] == [False, True]
+    assert result["max_width_px"] == by_x[0]["width_px"] < by_x[1]["width_px"]

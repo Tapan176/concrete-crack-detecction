@@ -455,6 +455,8 @@ def create_app(
     # ---- dashboard
     @app.get("/")
     def index():
+        if not (config.WEB_DIR / "index.html").exists():
+            return JSONResponse({"detail": "Dashboard not built. Run: npm --prefix frontend install && npm --prefix frontend run build"}, 503)
         return FileResponse(config.WEB_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
     app.mount("/static", StaticFiles(directory=config.WEB_DIR, check_dir=False), name="static")

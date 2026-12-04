@@ -181,7 +181,9 @@ def _crack_table(test, analysed, masks, envelope, first, out_frames) -> list[dic
     table = []
     for row, idx in zip(rows, indices):
         seen = out_frames[idx]
-        resolved = row["width_px"] >= MIN_RESOLVABLE_WIDTH_PX
+        faint = row.get("faint", False)
+        # the width of a faint mark is not a crack width
+        resolved = row["width_px"] >= MIN_RESOLVABLE_WIDTH_PX and not faint
         table.append(
             {
                 "kind": row["kind"],
@@ -193,6 +195,7 @@ def _crack_table(test, analysed, masks, envelope, first, out_frames) -> list[dic
                 "length_mm": round(row["length_px"] * mmpp, 1) if mmpp else None,
                 "width_px": row["width_px"],
                 "width_resolved": resolved,
+                "faint": faint,
                 "width_mm": round(row["width_px"] * mmpp, 3) if mmpp and resolved else None,
                 # share of the section depth above the tension (bottom) face
                 "height_ratio": round(min(1.0, max(0.0, (roi_h - row["top_y"]) / roi_h)), 3),
@@ -256,6 +259,7 @@ def _summary(test, frames, cracks, readings, analysed) -> dict:
         "width_floor_mm": floor_mm,
         "serviceability": service,
         "service_limit_mm": SERVICE_WIDTH_LIMIT_MM,
+        "min_width_px": MIN_RESOLVABLE_WIDTH_PX,
         "first_crack_t": first["t"] if first else None,
         "first_crack_load_kn": first["load_kn"] if first else None,
         "peak_load_kn": peak,

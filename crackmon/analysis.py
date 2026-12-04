@@ -21,6 +21,9 @@ from .vision.cracks import Crack, DetectParams, crack_mask, measure
 
 CNN_GATE = 0.4
 DEFAULT_EDGE_MARGIN = 0.09
+# Single photographs have no baseline to subtract stains with. On the samples,
+# cracks dip 40+ grey levels below the surface and spurious marks mostly 9-30.
+FAINT_DEPTH = 30.0
 
 
 @dataclass
@@ -45,6 +48,7 @@ def detect_params(setup: dict, mode: str, shape: tuple[int, int]) -> DetectParam
     else:
         p.min_contrast, p.sensitivity, p.line_width_px = 9.0, 4.0, 25
         p.min_length_px = max(14.0, 0.03 * max(shape))
+        p.faint_depth = FAINT_DEPTH
     for key in ("min_contrast", "sensitivity", "min_length_px", "line_width_px"):
         if setup.get(key):
             setattr(p, key, type(getattr(p, key))(setup[key]))
@@ -154,7 +158,7 @@ def analyse(frame_bgr: np.ndarray, baseline_bgr: np.ndarray | None, test: dict, 
         "cracks": [_to_original_units(c, scale) for c in cracks],
         "crack_count": len(cracks),
         "total_length_px": round(sum(c.length_px for c in cracks) / scale, 1),
-        "max_width_px": round(max((c.width_px for c in cracks), default=0) / scale, 2),
+        "max_width_px": round(max((c.width_px for c in cracks if not c.faint), default=0) / scale, 2),
         "ai_max": None if heat is None else round(float(heat.max()), 3),
         "warnings": warnings,
         "deflection_px": None,
