@@ -1,0 +1,7 @@
+# Only needed to convert the Keras .h5 model to ONNX (Python 3.11).
+tensorflow-cpu==2.15.*
+tf2onnx==1.17.0
+onnx==1.16.*
+onnxruntime
+numpy<2
+h5py
