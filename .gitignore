@@ -14,3 +14,6 @@ __pycache__/
 # model weights are too large for git; see models/README.md
 *.onnx
 *.h5
+
+# Wi-Fi password and API key of the sensor node
+secrets.h

@@ -67,7 +67,7 @@ def draw_density(frame: np.ndarray, mask: np.ndarray, result: dict) -> np.ndarra
 
 def load_colour(fraction: float) -> tuple[int, int, int]:
     """One-hue orange ramp, light (early) to dark (late), as BGR. Keep in step
-    with RAMP in web/js/format.js."""
+    with RAMP in frontend/src/format.ts."""
     stops = [(0.0, (249, 162, 108)), (0.5, (224, 86, 26)), (1.0, (122, 34, 4))]
     f = min(1.0, max(0.0, fraction))
     for (f0, c0), (f1, c1) in zip(stops, stops[1:]):
