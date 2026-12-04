@@ -16,7 +16,7 @@ dashboard) and the model file (see [models/README.md](models/README.md)).
 .\run.ps1 -Demo
 ```
 
-Open <http://localhost:8000>. If PowerShell blocks the script:
+Open <http://127.0.0.1:8000>. If PowerShell blocks the script:
 `powershell -ExecutionPolicy Bypass -File .\run.ps1 -Demo`.
 
 On the demo flexural test the photographs are real (4 April 2023). The load,

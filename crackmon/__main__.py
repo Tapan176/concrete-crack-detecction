@@ -21,7 +21,7 @@ def main() -> None:
         raise SystemExit("Listening on the network needs CRACKMON_API_KEY (12+ characters).")
     # the host check blocks DNS-rebinding pages from reaching a local server
     app = create_app(allowed_hosts=list(LOCAL_HOSTS) if local else None)
-    print(f"Crack Monitor: http://{'localhost' if local else args.host}:{args.port}")
+    print(f"Crack Monitor: http://{args.host}:{args.port}")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
 
 
