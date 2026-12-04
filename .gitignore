@@ -1,0 +1,16 @@
+# local data and environments
+.venv/
+var/
+*.sqlite*
+.env
+
+# build output and caches
+web/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+
+# model weights are too large for git; see models/README.md
+*.onnx
+*.h5

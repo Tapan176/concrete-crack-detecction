@@ -1,0 +1,100 @@
+<!-- <!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Real-Time Image Processing</title>
+  </head>
+  <body>
+    <h1>Real-Time Image Processing</h1>
+    <canvas id="canvas" width="640" height="480"></canvas>
+    <script>
+      // Get the video stream from the webcam
+      navigator.mediaDevices.getUserMedia({video: true})
+        .then(function(stream) {
+          // Create a video element and set the stream as the source
+          var video = document.createElement('video');
+          video.srcObject = stream;
+          video.play();
+
+          // Create a canvas element and get its context
+          var canvas = document.getElementById('canvas');
+          var ctx = canvas.getContext('2d');
+
+          // Start processing the video stream
+          setInterval(function() {
+            // Draw the current frame of the video on the canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // TODO: Implement your image processing algorithm here
+
+            // Example: Invert the colors of the canvas
+            var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (var i = 0; i < imageData.data.length; i += 4) {
+              imageData.data[i] = 255 - imageData.data[i];
+              imageData.data[i+1] = 255 - imageData.data[i+1];
+              imageData.data[i+2] = 255 - imageData.data[i+2];
+            }
+            ctx.putImageData(imageData, 0, 0);
+          }, 1000/30); // Run the loop 30 times per second
+        })
+        .catch(function(err) {
+          console.log("An error occurred: " + err);
+        });
+    </script>
+  </body>
+</html> -->
+
+
+<!-- <!DOCTYPE html> -->
+<!-- <html>
+  <head>
+    <meta charset="utf-8">
+    <title>Real-Time Image Processing</title>
+  </head>
+  <body>
+    <h1>Real-Time Image Processing</h1>
+    <img id="video" width="640" height="480" src="{{ url_for('video_feed') }}">
+    <script>
+      // Continuously update the image source to display the video feed
+      setInterval(function() {
+        document.getElementById('video').src = "{{ url_for('video_feed') }}";
+      }, 1000/30); // Update the image 30 times per second
+    </script>
+  </body>
+</html> -->
+
+
+<!-- <!DOCTYPE html>
+<html>
+  <head>
+    <title>Webcam Feed</title>
+  </head>
+  <body>
+    <h1>Webcam Feed</h1>
+    <img src="{{ url_for('video_feed') }}" width="100%">
+  </body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Webcam Live Stream</title>
+  </head>
+  <body>
+    <h1>Webcam Live Stream</h1>
+    <video id="video" width="640" height="480" autoplay></video>
+    <script>
+      navigator.mediaDevices.getUserMedia({video: true})
+        .then(function(stream) {
+          var video = document.getElementById('video');
+          video.srcObject = stream;
+          video.play();
+        })
+        .catch(function(err) {
+          console.log("An error occurred: " + err);
+        });
+    </script>
+  </body>
+</html>
