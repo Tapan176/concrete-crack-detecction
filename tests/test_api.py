@@ -1,4 +1,5 @@
 import math
+import secrets
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,9 @@ from fastapi.testclient import TestClient
 from crackmon import mechanics
 from crackmon.api import create_app
 from crackmon.capture import parse_source
+
+# generated per run: no key-shaped literal in the source for secret scanners to flag
+SECRET = secrets.token_urlsafe(16)
 
 SEQUENCE = sorted((Path(__file__).resolve().parents[1] / "data" / "sample" / "flexural-2023-04-04").glob("*.jpg"))
 
@@ -107,10 +111,10 @@ def test_cross_origin_write_refused(client):
 
 
 def test_api_key(tmp_path):
-    c = TestClient(create_app(data_dir=tmp_path, model_path=tmp_path / "none", api_key="s3cret-key-123"))
+    c = TestClient(create_app(data_dir=tmp_path, model_path=tmp_path / "none", api_key=SECRET))
     assert c.get("/api/tests").status_code == 401
     assert c.get("/api/tests", headers={"x-api-key": "wrong"}).status_code == 401
-    assert c.get("/api/tests", headers={"x-api-key": "s3cret-key-123"}).status_code == 200
+    assert c.get("/api/tests", headers={"x-api-key": SECRET}).status_code == 200
 
 
 def test_csv_formula_is_neutralised(client):
