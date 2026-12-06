@@ -17,3 +17,16 @@ __pycache__/
 
 # Wi-Fi password and API key of the sensor node
 secrets.h
+
+# credentials and keys: never commit
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+credentials*.json
+service-account*.json
+secrets.*
+!secrets.example.h
+.claude/settings.local.json
