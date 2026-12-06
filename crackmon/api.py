@@ -113,10 +113,19 @@ def create_app(
     store = Store(data_dir or config.DATA_DIR)
     model_path = Path(model_path or config.MODEL_PATH)
     classifier = None
-    if model_path.exists():
+    model_kind = None
+    if config.ROBOFLOW_MODEL:
+        if not config.ROBOFLOW_API_KEY:
+            raise RuntimeError("CRACKMON_ROBOFLOW_MODEL is set but ROBOFLOW_API_KEY is not")
+        from .vision.roboflow_gate import RoboflowGate
+
+        classifier = RoboflowGate(config.ROBOFLOW_MODEL, config.ROBOFLOW_API_KEY, config.ROBOFLOW_CONFIDENCE)
+        model_kind = "roboflow"
+    elif model_path.exists():
         from .vision.classifier import CrackClassifier
 
         classifier = CrackClassifier(model_path)
+        model_kind = "onnx"
     else:
         log.warning("model not found at %s; running without the AI layer", model_path)
     service = Service(store, classifier)
@@ -174,6 +183,7 @@ def create_app(
         return {
             "version": __version__,
             "model_loaded": classifier is not None,
+            "model_kind": model_kind,
             "live": session.status() if session else None,
         }
 

@@ -30,3 +30,6 @@ service-account*.json
 secrets.*
 !secrets.example.h
 .claude/settings.local.json
+
+# datasets prepared for annotation
+datasets/

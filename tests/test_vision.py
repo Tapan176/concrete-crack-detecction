@@ -93,3 +93,39 @@ def test_shallow_mark_is_flagged_faint_and_ignored_for_width():
     by_x = sorted(result["cracks"], key=lambda c: c["cx"])
     assert [c["faint"] for c in by_x] == [False, True]
     assert result["max_width_px"] == by_x[0]["width_px"] < by_x[1]["width_px"]
+
+
+def test_roboflow_gate_rasterises_masks_with_confidence():
+    from crackmon.vision.roboflow_gate import RoboflowGate
+
+    class Stub:
+        calls = 0
+
+        def infer(self, tile, confidence=0.3):
+            Stub.calls += 1
+            if tile.shape[0] == 200 and Stub.calls == 1:  # one polygon in the first tile, as plain dicts
+                return [{"predictions": [{"confidence": 0.8, "points": [{"x": 10, "y": 10}, {"x": 50, "y": 10}, {"x": 50, "y": 50}, {"x": 10, "y": 50}]}]}]
+            return [{"predictions": []}]
+
+    gate = RoboflowGate("proj/1", "unused", model=Stub())
+    heat = gate.heatmap(np.zeros((200, 400, 3), np.uint8), tile=200)
+    assert heat.shape == (200, 400)
+    assert heat[30, 30] == pytest.approx(0.8)
+    assert heat[150, 300] == 0 and Stub.calls >= 2
+
+
+def test_roboflow_gate_needs_inference_package(monkeypatch):
+    import builtins
+
+    from crackmon.vision.roboflow_gate import RoboflowGate
+
+    real = builtins.__import__
+
+    def fake(name, *a, **k):
+        if name == "inference":
+            raise ImportError
+        return real(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", fake)
+    with pytest.raises(RuntimeError, match="inference"):
+        RoboflowGate("proj/1", "k")

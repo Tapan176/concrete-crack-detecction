@@ -64,8 +64,29 @@ only allows its own camera on `localhost` or over HTTPS.
 | `CRACKMON_DATA` | database, images and recordings | `./var` |
 | `CRACKMON_MODEL` | ONNX model file | `models/crack_resnet50.onnx` |
 | `CRACKMON_API_KEY` | required for all `/api` calls when set | unset |
+| `CRACKMON_ROBOFLOW_MODEL` | use a Roboflow segmentation model, `<project>/<version>` (replaces the ONNX model) | unset |
+| `ROBOFLOW_API_KEY` | needed with the setting above; never returned by the API | unset |
+| `CRACKMON_ROBOFLOW_CONFIDENCE` | minimum model confidence | `0.3` |
 
 Back up the data folder; it is the only copy of your results.
+
+### Training your own model (optional)
+
+The shipped ONNX model is a 2023 patch classifier. A segmentation model trained
+on your own beam footage is expected to do better, but needs far more data than
+exists today. Steps, dataset sources and a Colab/Kaggle notebook:
+[docs/roboflow-training.md](docs/roboflow-training.md). Once a model is on Roboflow:
+
+```powershell
+uv pip install --python .venv\Scripts\python.exe inference   # large, optional
+$env:CRACKMON_ROBOFLOW_MODEL = "<project>/<version>"
+$env:ROBOFLOW_API_KEY = "<your key>"                    # never commit it
+.venv\Scripts\python.exe -m crackmon
+```
+
+This adapter ([roboflow_gate.py](crackmon/vision/roboflow_gate.py)) is tested only
+against a stub, not a real model. Re-tune the AI gate threshold (`CNN_GATE` in
+`crackmon/analysis.py`) for a new model before trusting it.
 
 ## How it works
 
@@ -110,7 +131,8 @@ npm --prefix frontend run build               # production build into web/
 | `crackmon/` | FastAPI backend and vision pipeline |
 | `frontend/` | React + TypeScript dashboard (Vite) |
 | `tests/` | pytest suite |
-| `tools/` | model conversion, demo seeding |
+| `tools/` | model conversion, demo seeding, dataset preparation for labelling |
+| `notebooks/` | Colab/Kaggle training notebook |
 | `data/sample/` | sample lab frames, close-up and patches |
 | `firmware/` | sensor node sketch |
 | `docs/` | [project background](docs/background.md) |

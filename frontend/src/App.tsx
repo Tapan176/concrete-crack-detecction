@@ -104,7 +104,7 @@ export function App() {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <span>{!status ? "Connecting…" : status.model_loaded ? "AI model loaded" : "AI model missing"}</span>
+          <span>{!status ? "Connecting…" : status.model_loaded ? `AI model loaded${status.model_kind === "roboflow" ? " (Roboflow)" : ""}` : "AI model missing"}</span>
           <button type="button" className="btn ghost small" onClick={toggleTheme}>Theme</button>
         </div>
       </aside>

@@ -161,6 +161,7 @@ export interface LiveStatus {
 export interface ServerStatus {
   version: string;
   model_loaded: boolean;
+  model_kind: "onnx" | "roboflow" | null;
   live: LiveStatus | null;
 }
 

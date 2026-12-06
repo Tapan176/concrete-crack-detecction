@@ -150,3 +150,21 @@ def test_coarse_camera_still_reports_an_exceeded_width():
     assert wide["width_floor_mm"] == 2.5 and wide["serviceability"] == "exceeds"
     # too coarse to prove a hairline is within the limit
     assert _summary(test, [], [{**crack, "width_mm": None}], [], [{}])["serviceability"] == "unverifiable"
+
+
+def test_roboflow_model_needs_its_key(tmp_path, monkeypatch):
+    from crackmon import config
+
+    monkeypatch.setattr(config, "ROBOFLOW_MODEL", "proj/1")
+    monkeypatch.setattr(config, "ROBOFLOW_API_KEY", "")
+    with pytest.raises(RuntimeError, match="ROBOFLOW_API_KEY"):
+        create_app(data_dir=tmp_path, model_path=tmp_path / "none.onnx", api_key="")
+
+
+def test_status_never_exposes_roboflow_key(tmp_path, monkeypatch):
+    from crackmon import config
+
+    monkeypatch.setattr(config, "ROBOFLOW_MODEL", "")
+    c = TestClient(create_app(data_dir=tmp_path, model_path=tmp_path / "none.onnx", api_key=""))
+    body = c.get("/api/status").json()
+    assert body["model_kind"] is None and "key" not in str(body).lower()
